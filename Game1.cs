@@ -18,7 +18,7 @@ public class Game1 : Core
 	private Vector2 _slimePosition;
 
 	// Speed multiplier when moving.
-	private const float MOVEMENT_SPEED = 5.0f;
+	private const float MovementSpeed = 5.0f;
 
 	public Game1() : base("Dungeon Slime", 1280, 720, false)
 	{
@@ -71,7 +71,7 @@ public class Game1 : Core
 		KeyboardState keyboardState = Keyboard.GetState();
 
 		// If the space key is held down, the movement speed is increased by 1.5
-		float speed = MOVEMENT_SPEED;
+		float speed = MovementSpeed;
 		if (keyboardState.IsKeyDown(Keys.Space))
 		{
 			speed *= 1.5f;
@@ -108,7 +108,7 @@ public class Game1 : Core
 
 		// If the A button is held down, the movement speed increases by 1.5
 		// and the gamepad vibrates as feedback to the player.
-		float speed = MOVEMENT_SPEED;
+		float speed = MovementSpeed;
 		if (gamePadState.IsButtonDown(Buttons.A))
 		{
 			speed *= 1.5f;
