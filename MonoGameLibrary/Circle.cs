@@ -5,7 +5,7 @@ namespace MonoGameLibrary;
 
 public readonly struct Circle : IEquatable<Circle>
 {
-	private static readonly Circle s_empty = new();
+	private static readonly Circle SEmpty = new();
 
 	/// <summary>
 	/// The x-coordinate of the center of this circle.
@@ -30,7 +30,7 @@ public readonly struct Circle : IEquatable<Circle>
 	/// <summary>
 	/// Gets the location of the center of this circle.
 	/// </summary>
-	public static Circle Empty => s_empty;
+	public static Circle Empty => SEmpty;
 
 	/// <summary>
 	/// Gets a value that indicates whether this circle has a radius of 0 and a location of (0, 0).

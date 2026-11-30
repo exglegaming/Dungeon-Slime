@@ -8,7 +8,7 @@ using MonoGameLibrary.Input;
 
 namespace DungeonSlime;
 
-public class Game1 : Core
+public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 {
 	// Defines the slime animated sprite.
 	private AnimatedSprite _slime;
@@ -20,7 +20,7 @@ public class Game1 : Core
 	private Vector2 _slimePosition;
 
 	// Speed multiplier when moving.
-	private const float MOVEMENT_SPEED = 5.0f;
+	private const float MovementSpeed = 5.0f;
 
 	// Tracks the position of the bat.
 	private Vector2 _batPosition;
@@ -28,12 +28,7 @@ public class Game1 : Core
 	// Tracks the velocity of the bat.
 	private Vector2 _batVelocity;
 
-	public Game1() : base("Dungeon Slime", 1280, 720, false)
-	{
-
-	}
-
-	protected override void Initialize()
+    protected override void Initialize()
 	{
 		base.Initialize();
 
@@ -191,13 +186,13 @@ public class Game1 : Core
 		Vector2 direction = new Vector2(x, y);
 
 		// Multiply the direction vector by the movement speed.
-		_batVelocity = direction * MOVEMENT_SPEED;
+		_batVelocity = direction * MovementSpeed;
 	}
 
 	private void CheckKeyboardInput()
 	{
 		// If the space key is held down, the movement speed increases by 1.5
-		float speed = MOVEMENT_SPEED;
+		float speed = MovementSpeed;
 		if (Input.Keyboard.IsKeyDown(Keys.Space))
 		{
 			speed *= 1.5f;
@@ -234,7 +229,7 @@ public class Game1 : Core
 
 		// If the A button is held down, the movement speed increases by 1.5
 		// and the gamepad vibrates as feedback to the player.
-		float speed = MOVEMENT_SPEED;
+		float speed = MovementSpeed;
 		if (gamePadOne.IsButtonDown(Buttons.A))
 		{
 			speed *= 1.5f;
