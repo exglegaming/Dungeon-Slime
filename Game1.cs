@@ -10,7 +10,7 @@ using MonoGameLibrary.Input;
 
 namespace DungeonSlime;
 
-public class Game1() : Core("Dungeon Slime", 1280, 720, false)
+public class Game1 : Core
 {
 	// Defines the slime animated sprite.
 	private AnimatedSprite _slime;
@@ -22,7 +22,7 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 	private Vector2 _slimePosition;
 
 	// Speed multiplier when moving.
-	private const float MovementSpeed = 5.0f;
+	private const float MOVEMENT_SPEED = 5.0f;
 
 	// Tracks the position of the bat.
 	private Vector2 _batPosition;
@@ -42,29 +42,40 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 	// The sound effect to play when the slime eats a bat.
 	private SoundEffect _collectSoundEffect;
 
+	// The background theme song
+	private Song _themeSong;
+
+	public Game1() : base("Dungeon Slime", 1280, 720, false)
+	{
+
+	}
+
 	protected override void Initialize()
 	{
 		base.Initialize();
 
 		Rectangle screenBounds = GraphicsDevice.PresentationParameters.Bounds;
 
-		_roomBounds = new(
+		_roomBounds = new Rectangle(
 			(int)_tilemap.TileWidth,
 			(int)_tilemap.TileHeight,
 			screenBounds.Width - (int)_tilemap.TileWidth * 2,
 			screenBounds.Height - (int)_tilemap.TileHeight * 2
 		);
 
-		// Initial slime position will be the center fo the tile map.
+		// Initial slime position will be the center tile of the tile map.
 		int centerRow = _tilemap.Rows / 2;
 		int centerColumn = _tilemap.Columns / 2;
 		_slimePosition = new Vector2(centerColumn * _tilemap.TileWidth, centerRow * _tilemap.TileHeight);
 
-		// Inital bat position will be in the top left of the room.
+		// Initial bat position will the in the top left corner of the room.
 		_batPosition = new Vector2(_roomBounds.Left, _roomBounds.Top);
 
 		// Assign the initial random velocity to the bat.
 		AssignRandomBatVelocity();
+
+		// Start playing the background music.
+		Audio.PlaySong(_themeSong);
 	}
 
 	protected override void LoadContent()
@@ -80,29 +91,18 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 		_bat = atlas.CreateAnimatedSprite("bat-animation");
 		_bat.Scale = new Vector2(4.0f, 4.0f);
 
+		// Create the tilemap from the XML configuration file.
 		_tilemap = Tilemap.FromFile(Content, "images/tilemap-definition.xml");
 		_tilemap.Scale = new Vector2(4.0f, 4.0f);
 
-		// Load the bounce sound effect
+		// Load the bounce sound effect.
 		_bounceSoundEffect = Content.Load<SoundEffect>("audio/bounce");
 
-		// Load the collect sound effect
+		// Load the collect sound effect.
 		_collectSoundEffect = Content.Load<SoundEffect>("audio/collect");
 
-		// Load the background theme music
-		Song theme = Content.Load<Song>("audio/theme");
-
-		// Ensure the media player is not already playing on device, if so, stop it
-		if (MediaPlayer.State == MediaState.Playing)
-		{
-			MediaPlayer.Stop();
-		}
-
-		// Play the background theme music.
-		MediaPlayer.Play(theme);
-
-		// Set the theme music to repeat/
-		MediaPlayer.IsRepeating = true;
+		// Load the background theme music.
+		_themeSong = Content.Load<Song>("audio/theme");
 	}
 
 	protected override void Update(GameTime gameTime)
@@ -122,16 +122,8 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 		// Check for gamepad input and handle it.
 		CheckGamePadInput();
 
-		// Create a bounding rectangle for the screen.
-		Rectangle screenBounds = new(
-			0,
-			0,
-			GraphicsDevice.PresentationParameters.BackBufferWidth,
-			GraphicsDevice.PresentationParameters.BackBufferHeight
-		);
-
-		// Creating a bounding circle for the slime
-		Circle slimeBounds = new(
+		// Creating a bounding circle for the slime.
+		Circle slimeBounds = new Circle(
 			(int)(_slimePosition.X + (_slime.Width * 0.5f)),
 			(int)(_slimePosition.Y + (_slime.Height * 0.5f)),
 			(int)(_slime.Width * 0.5f)
@@ -162,7 +154,7 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 		Vector2 newBatPosition = _batPosition + _batVelocity;
 
 		// Create a bounding circle for the bat.
-		Circle batBounds = new(
+		Circle batBounds = new Circle(
 			(int)(newBatPosition.X + (_bat.Width * 0.5f)),
 			(int)(newBatPosition.Y + (_bat.Height * 0.5f)),
 			(int)(_bat.Width * 0.5f)
@@ -172,7 +164,7 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 
 		// Use distance based checks to determine if the bat is within the
 		// bounds of the game screen, and if it is outside that screen edge,
-		// reflect it about the screen edge normal.
+		// reflect it about the screen edge normal
 		if (batBounds.Left < _roomBounds.Left)
 		{
 			normal.X = Vector2.UnitX.X;
@@ -203,8 +195,8 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 			normal.Normalize();
 			_batVelocity = Vector2.Reflect(_batVelocity, normal);
 
-			// Play the bounce sound effect
-			_bounceSoundEffect.Play();
+			// Play the bounce sound effect.
+			Audio.PlaySoundEffect(_bounceSoundEffect);
 		}
 
 		_batPosition = newBatPosition;
@@ -219,11 +211,11 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 			// the column and row multiplied by the width and height.
 			_batPosition = new Vector2(column * _bat.Width, row * _bat.Height);
 
-			// Assign a new random velocity to the bat
+			// Assign a new random velocity to the bat.
 			AssignRandomBatVelocity();
 
-			// Play the collect sound effect
-			_collectSoundEffect.Play();
+			// Play the collect sound effect.
+			Audio.PlaySoundEffect(_collectSoundEffect);
 		}
 	}
 
@@ -238,13 +230,13 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 		Vector2 direction = new Vector2(x, y);
 
 		// Multiply the direction vector by the movement speed.
-		_batVelocity = direction * MovementSpeed;
+		_batVelocity = direction * MOVEMENT_SPEED;
 	}
 
 	private void CheckKeyboardInput()
 	{
 		// If the space key is held down, the movement speed increases by 1.5
-		float speed = MovementSpeed;
+		float speed = MOVEMENT_SPEED;
 		if (Input.Keyboard.IsKeyDown(Keys.Space))
 		{
 			speed *= 1.5f;
@@ -273,6 +265,26 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 		{
 			_slimePosition.X += speed;
 		}
+
+		// If the M key is pressed, toggle mute state for audio.
+		if (Input.Keyboard.WasKeyJustPressed(Keys.M))
+		{
+			Audio.ToggleMute();
+		}
+
+		// If the + button is pressed, increase the volume.
+		if (Input.Keyboard.WasKeyJustPressed(Keys.OemPlus))
+		{
+			Audio.SongVolume += 0.1f;
+			Audio.SoundEffectVolume += 0.1f;
+		}
+
+		// If the - button was pressed, decrease the volume.
+		if (Input.Keyboard.WasKeyJustPressed(Keys.OemMinus))
+		{
+			Audio.SongVolume -= 0.1f;
+			Audio.SoundEffectVolume -= 0.1f;
+		}
 	}
 
 	private void CheckGamePadInput()
@@ -281,7 +293,7 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 
 		// If the A button is held down, the movement speed increases by 1.5
 		// and the gamepad vibrates as feedback to the player.
-		float speed = MovementSpeed;
+		float speed = MOVEMENT_SPEED;
 		if (gamePadOne.IsButtonDown(Buttons.A))
 		{
 			speed *= 1.5f;
@@ -336,7 +348,7 @@ public class Game1() : Core("Dungeon Slime", 1280, 720, false)
 		// Begin the sprite batch to prepare for rendering.
 		SpriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
-		// Draw the tilemap.
+		// Draw the tilemap
 		_tilemap.Draw(SpriteBatch);
 
 		// Draw the slime sprite.
