@@ -5,17 +5,24 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGameLibrary.Audio;
 using MonoGameLibrary.Input;
+using MonoGameLibrary.Scenes;
 
 namespace MonoGameLibrary;
 
 public class Core : Game
 {
-	internal static Core s_instance;
+	internal static Core SInstance;
 
 	/// <summary>
 	/// Gets a reference to the Core instance.
 	/// </summary>
-	public static Core Instance => s_instance;
+	public static Core Instance => SInstance;
+
+	// The scene that is currently active.
+	private static Scene S_activeScene;
+
+	// The next scene to switch to, if there is one.
+	private static Scene S_nextScene;
 
 	/// <summary>
 	/// Gets the graphics device manager to control the presentation of graphics.
@@ -38,7 +45,7 @@ public class Core : Game
 	public static new ContentManager Content { get; private set; }
 
 	/// <summary>
-	/// Gets a reference to to the input management system.
+	/// Gets a reference to the input management system.
 	/// </summary>
 	public static InputManager Input { get; private set; }
 
@@ -62,13 +69,13 @@ public class Core : Game
 	public Core(string title, int width, int height, bool fullScreen)
 	{
 		// Ensure that multiple cores are not created.
-		if (s_instance != null)
+		if (SInstance != null)
 		{
 			throw new InvalidOperationException($"Only a single Core instance can be created");
 		}
 
 		// Store reference to engine for global member access.
-		s_instance = this;
+		SInstance = this;
 
 		// Create a new graphics device manager.
 		Graphics = new GraphicsDeviceManager(this);
@@ -137,6 +144,66 @@ public class Core : Game
 			Exit();
 		}
 
+		// If there is a next scene waiting to be switch to, then transition
+		// to that scene.
+		if (S_nextScene != null)
+		{
+			TransitionScene();
+		}
+
+		// If there is an active scene, update it.
+		if (S_activeScene != null)
+		{
+			S_activeScene.Update(gameTime);
+		}
+
 		base.Update(gameTime);
+	}
+
+	protected override void Draw(GameTime gameTime)
+	{
+		// If there is an active scene, draw it.
+		if (S_activeScene != null)
+		{
+			S_activeScene.Draw(gameTime);
+		}
+
+		base.Draw(gameTime);
+	}
+
+	public static void ChangeScene(Scene next)
+	{
+		// Only set the next scene value if it is not the same
+		// instance as the currently active scene.
+		if (S_activeScene != next)
+		{
+			S_nextScene = next;
+		}
+	}
+
+	public static void TransitionScene()
+	{
+		// If there is an active scene, dispose of it.
+		if (S_activeScene != null)
+		{
+			S_activeScene.Dispose();
+		}
+
+		// Force the garbage collector to collect to ensure memory is cleared.
+		GC.Collect();
+
+		// Change the currently active scene to the new scene.
+		S_activeScene = S_nextScene;
+
+		// Null out the next scene valueso it does not trigger change over and over.
+		S_nextScene = null;
+
+		// If the active scene now is not null, initialize it.
+		// Remember, just like with Game, the Initialize call also calls the
+		// Scene.LoadContent
+		if (S_activeScene != null)
+		{
+			S_activeScene.Initialize();
+		}
 	}
 }

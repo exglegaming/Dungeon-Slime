@@ -30,16 +30,8 @@ public class AudioController : IDisposable
 	/// </remarks>
 	public float SongVolume
 	{
-		get
-		{
-			if (IsMuted)
-			{
-				return 0.0f;
-			}
-
-			return MediaPlayer.Volume;
-		}
-		set
+		get => IsMuted ? 0.0f : MediaPlayer.Volume;
+        set
 		{
 			if (IsMuted)
 			{
