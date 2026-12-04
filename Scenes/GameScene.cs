@@ -22,7 +22,7 @@ public class GameScene : Scene
 	private Vector2 _slimePosition;
 
 	// Speed multiplier when moving.
-	private const float MOVEMENT_SPEED = 5.0f;
+	private const float MovementSpeed = 5.0f;
 
 	// Tracks the position of the bat.
 	private Vector2 _batPosition;
@@ -244,7 +244,7 @@ public class GameScene : Scene
 		Vector2 direction = new Vector2(x, y);
 
 		// Multiply the direction vector by the movement speed
-		_batVelocity = direction * MOVEMENT_SPEED;
+		_batVelocity = direction * MovementSpeed;
 	}
 
 	private void CheckKeyboardInput()
@@ -259,7 +259,7 @@ public class GameScene : Scene
 		}
 
 		// If the space key is held down, the movement speed increases by 1.5
-		float speed = MOVEMENT_SPEED;
+		float speed = MovementSpeed;
 		if (keyboard.IsKeyDown(Keys.Space))
 		{
 			speed *= 1.5f;
@@ -317,7 +317,7 @@ public class GameScene : Scene
 
 		// If the A button is held down, the movement speed increases by 1.5
 		// and the gamepad vibrates as feedback to the player.
-		float speed = MOVEMENT_SPEED;
+		float speed = MovementSpeed;
 		if (gamePadOne.IsButtonDown(Buttons.A))
 		{
 			speed *= 1.5f;
